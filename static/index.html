@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendence PRO — ZKTeco F22 Full Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">F22</div>
+        <div>
+          <h1>Attendence PRO</h1>
+          <p class="subtitle">ZKTeco F22 Full Attendance &amp; Device Control Suite</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="statusBadge" class="status-badge offline">
+          <span class="dot"></span>
+          <span id="statusText">Checking device...</span>
+        </div>
+        <button id="btnAddUserTop" class="btn btn-success">+ Add User</button>
+        <button id="btnSync" class="btn btn-primary">
+          <span class="btn-spinner" hidden></span>
+          <span>Sync F22</span>
+        </button>
+        <button id="btnExport" class="btn btn-secondary">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Users</span>
+        <strong id="kpiUsers" class="kpi-value">—</strong>
+        <span id="kpiFingers" class="kpi-sub">Synced from F22</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Attendance Logs</span>
+        <strong id="kpiLogs" class="kpi-value">—</strong>
+        <span id="kpiLastSync" class="kpi-sub">Last sync: —</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Today's Present</span>
+        <strong id="kpiToday" class="kpi-value">—</strong>
+        <span id="kpiTodayPresent" class="kpi-sub">0 punches today</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Device Info</span>
+        <strong id="kpiDevice" class="kpi-value small">ZKTeco F22</strong>
+        <span id="kpiSerial" class="kpi-sub">Serial: —</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="daily">Daily Report</button>
+      <button class="tab" data-tab="attendance">Attendance Logs</button>
+      <button class="tab" data-tab="users">Users &amp; Employees</button>
+      <button class="tab" data-tab="settings">Full Settings &amp; Controls</button>
+    </nav>
+
+    <!-- Daily Report Tab -->
+    <section id="tab-daily" class="panel active">
+      <div class="toolbar">
+        <div class="date-group">
+          <label>Report Date <input type="date" id="dailyDate" class="input" /></label>
+        </div>
+        <button id="btnLoadDaily" class="btn btn-secondary">Load Report</button>
+        <div class="daily-badges">
+          <span id="dailyPresentBadge" class="pill pill-in">Present: 0</span>
+          <span id="dailyAbsentBadge" class="pill pill-absent">Absent: 0</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>First In</th>
+              <th>Last Out</th>
+              <th>Punches</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody id="dailyBody">
+            <tr><td colspan="8" class="empty">Loading daily report...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Attendance Logs Tab -->
+    <section id="tab-attendance" class="panel">
+      <div class="toolbar">
+        <input type="text" id="attSearch" class="input" placeholder="Search by User ID, name, or punch..." />
+        <div class="date-group">
+          <label>From <input type="date" id="dateFrom" class="input" /></label>
+          <label>To <input type="date" id="dateTo" class="input" /></label>
+        </div>
+        <button id="btnFilter" class="btn btn-secondary">Filter</button>
+        <button id="btnClearFilter" class="btn btn-ghost">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Timestamp</th>
+              <th>Punch</th>
+              <th>Verify Method</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody">
+            <tr><td colspan="6" class="empty">Loading attendance logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Users & Employees Tab -->
+    <section id="tab-users" class="panel">
+      <div class="toolbar">
+        <input type="text" id="userSearch" class="input" placeholder="Search by User ID, name, or card..." />
+        <button id="btnUserSearch" class="btn btn-secondary">Search</button>
+        <button id="btnAddUserTab" class="btn btn-success">+ Add New User</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>UID</th>
+              <th>User ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Card No.</th>
+              <th>Total Logs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="7" class="empty">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Full Device Settings & Controls Tab -->
+    <section id="tab-settings" class="panel">
+      <div class="settings-grid">
+        <!-- Connection Settings -->
+        <form id="settingsForm" class="card">
+          <h2>Connection &amp; Auto-Sync</h2>
+          <p class="muted">Configure your ZKTeco F22 LAN/Wi-Fi TCP/IP settings and auto-sync.</p>
+
+          <label class="field">
+            <span>Device IP Address</span>
+            <input type="text" id="cfgIp" class="input" required placeholder="192.168.1.201" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Port</span>
+              <input type="number" id="cfgPort" class="input" required value="4370" />
+            </label>
+            <label class="field">
+              <span>Comm Key</span>
+              <input type="number" id="cfgKey" class="input" required value="0" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Auto-Sync Interval</span>
+            <select id="cfgAutoSync" class="input">
+              <option value="0">Off (Manual Sync)</option>
+              <option value="30">Every 30 seconds</option>
+              <option value="60">Every 1 minute</option>
+              <option value="300">Every 5 minutes</option>
+            </select>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" id="btnTestConn" class="btn btn-secondary">Test Connection</button>
+          </div>
+        </form>
+
+        <!-- Hardware Metadata -->
+        <div class="card">
+          <h2>Hardware Details</h2>
+          <p class="muted">Live metadata retrieved from your ZKTeco F22 terminal.</p>
+          <dl class="meta-list">
+            <div><dt>Device Name</dt><dd id="metaName">—</dd></div>
+            <div><dt>Firmware</dt><dd id="metaFirmware">—</dd></div>
+            <div><dt>Serial Number</dt><dd id="metaSerial">—</dd></div>
+            <div><dt>Platform</dt><dd id="metaPlatform">—</dd></div>
+            <div><dt>Device Clock</dt><dd id="metaTime">—</dd></div>
+            <div><dt>Last Synced</dt><dd id="metaLastSync">—</dd></div>
+          </dl>
+        </div>
+
+        <!-- Live Device Controls -->
+        <div class="card">
+          <h2>Live Device Controls</h2>
+          <p class="muted">Send real-time commands directly to your ZKTeco F22.</p>
+          <div class="control-grid">
+            <button type="button" id="btnSyncTime" class="btn btn-secondary">Sync Device Clock</button>
+            <button type="button" id="btnTestVoice" class="btn btn-secondary">Test Voice / Beep</button>
+            <button type="button" id="btnUnlockDoor" class="btn btn-secondary">Unlock Door (3s)</button>
+            <button type="button" id="btnBackupNow" class="btn btn-primary">Backup Now (CSV+JSON)</button>
+            <button type="button" id="btnRestartDevice" class="btn btn-warning">Restart F22</button>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="card danger-card">
+          <h2>Maintenance / Danger Zone</h2>
+          <p class="muted">Clearing device logs automatically saves a full CSV + JSON backup to <code>backups/</code> first.</p>
+          <div class="form-actions">
+            <button type="button" id="btnClearDeviceLogs" class="btn btn-danger">Clear Attendance Logs on F22</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add / Edit User Modal -->
+  <div id="userModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="userModalTitle">Add New User to F22</h2>
+        <button id="btnCloseModal" class="btn btn-ghost btn-sm">&times;</button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="uUid" />
+        <div class="field-row">
+          <label class="field">
+            <span>User ID *</span>
+            <input type="text" id="uUserId" class="input" required placeholder="e.g. 6 or 101" />
+          </label>
+          <label class="field">
+            <span>Role</span>
+            <select id="uRole" class="input">
+              <option value="User">User</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Full Name *</span>
+          <input type="text" id="uName" class="input" required maxlength="24" placeholder="e.g. Rahim Ahmed" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Keypad PIN (Optional)</span>
+            <input type="text" id="uPassword" class="input" maxlength="8" placeholder="Numeric PIN" />
+          </label>
+          <label class="field">
+            <span>RFID Card Number (Optional)</span>
+            <input type="number" id="uCard" class="input" min="0" value="0" />
+          </label>
+        </div>
+
+        <div class="form-actions modal-actions">
+          <button type="button" id="btnCancelModal" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="btnSaveUser" class="btn btn-primary">Save to F22</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
