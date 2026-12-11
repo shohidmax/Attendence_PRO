@@ -77,6 +77,7 @@ async function loadOverview() {
     $('metaSerial').textContent = info.serial_number || '—';
     $('metaPlatform').textContent = info.platform || '—';
     $('metaTime').textContent = info.device_time || '—';
+    $('metaCapacity').textContent = `${info.users_count ?? 0} users • ${info.fingers_count ?? 0} fingers • ${info.records_count ?? 0} logs`;
     $('metaLastSync').textContent = info.last_sync || '—';
 
     $('statusBadge').className = 'status-badge online';
